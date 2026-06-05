@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run backend tests
+        run: |
+          docker run --rm \
+            -v ${{ github.workspace }}/custom_components:/config/custom_components:ro \
+            -v ${{ github.workspace }}/tests:/config/tests:ro \
+            -v ${{ github.workspace }}/pyproject.toml:/config/pyproject.toml:ro \
+            -v ${{ github.workspace }}/requirements-test.txt:/tmp/requirements-test.txt:ro \
+            homeassistant/home-assistant:dev \
+            bash -c "pip install -q -r /tmp/requirements-test.txt && PYTHONPATH=/config python3 -m pytest /config/tests -v"

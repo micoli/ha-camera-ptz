@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add PTZ Camera",
+        "data": {
+          "host": "Camera IP Address",
+          "token": "Session Token (16 hex characters)",
+          "name": "Camera Name (optional)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the camera. Check the IP address and ensure the camera is reachable.",
+      "invalid_token": "Token must be exactly 16 hexadecimal characters (8 bytes).",
+      "already_configured": "This camera IP is already configured."
+    },
+    "abort": {
+      "already_configured": "This camera is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Reconfigure PTZ Camera",
+        "data": {
+          "host": "Camera IP Address",
+          "token": "Session Token (16 hex characters)",
+          "name": "Camera Name (optional)"
+        }
+      }
+    }
+  }
+}
