@@ -10,4 +10,8 @@ python3 -m homeassistant --config /config --script ensure_config
 echo "==> Pré-configuration onboarding (admin/admin)"
 python3 /workspaces/camera-ptz/.devcontainer/setup_ha_onboarding.py
 
+echo "==> Add WebRTC card"
+git clone https://github.com/AlexxIT/WebRTC.git /tmp/other && cp -r /tmp/other/custom_components/webrtc config/custom_components/ && rm -rf /tmp/other
+
 echo "==> Done."
+

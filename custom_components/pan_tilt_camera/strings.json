@@ -23,9 +23,13 @@
     "step": {
       "init": {
         "title": "Reconfigure PTZ Camera",
+        "description": "Protocol: **{protocol}**",
         "data": {
           "host": "Camera IP Address",
           "token": "Session Token (16 hex characters)",
+          "username": "Username",
+          "password": "Password",
+          "onvif_profile": "ONVIF Profile Token",
           "name": "Camera Name (optional)"
         }
       }

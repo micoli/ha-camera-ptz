@@ -6,12 +6,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 
 from custom_components.pan_tilt_camera.const import DOMAIN
-from custom_components.pan_tilt_camera.ptz import build_packet, send_ptz
+from custom_components.pan_tilt_camera.ptz_tcp_ipc360 import build_packet, send_ptz
 
-PATCH_SEND = "custom_components.pan_tilt_camera._handle_move.__globals__"
+PATCH_SEND = "custom_components.pan_tilt_camera.ptz_tcp_ipc360.send_ptz"
 TOKEN_HEX = "a26fd13f65c32b91"
 TOKEN_BYTES = bytes.fromhex(TOKEN_HEX)
 CAMERA_IP = "192.168.1.100"
+CAMERA_NAME = "Test Camera"
 
 
 # ── build_packet unit tests (no HA needed) ─────────────────────────────────
@@ -65,12 +66,12 @@ async def test_service_move_left(hass: HomeAssistant, mock_config_entry):
     await _setup(hass, mock_config_entry)
 
     with patch(
-        "custom_components.pan_tilt_camera.send_ptz", new=AsyncMock()
+        PATCH_SEND, new=AsyncMock()
     ) as mock_send:
         await hass.services.async_call(
             DOMAIN,
             "move",
-            {"camera_ip": CAMERA_IP, "direction": "left", "speed": 20},
+            {"camera_name": CAMERA_NAME,"direction": "left", "speed": 20},
             blocking=True,
         )
 
@@ -81,12 +82,12 @@ async def test_service_move_right(hass: HomeAssistant, mock_config_entry):
     await _setup(hass, mock_config_entry)
 
     with patch(
-        "custom_components.pan_tilt_camera.send_ptz", new=AsyncMock()
+        PATCH_SEND, new=AsyncMock()
     ) as mock_send:
         await hass.services.async_call(
             DOMAIN,
             "move",
-            {"camera_ip": CAMERA_IP, "direction": "right", "speed": 10},
+            {"camera_name": CAMERA_NAME,"direction": "right", "speed": 10},
             blocking=True,
         )
 
@@ -97,12 +98,12 @@ async def test_service_move_up(hass: HomeAssistant, mock_config_entry):
     await _setup(hass, mock_config_entry)
 
     with patch(
-        "custom_components.pan_tilt_camera.send_ptz", new=AsyncMock()
+        PATCH_SEND, new=AsyncMock()
     ) as mock_send:
         await hass.services.async_call(
             DOMAIN,
             "move",
-            {"camera_ip": CAMERA_IP, "direction": "up", "speed": 30},
+            {"camera_name": CAMERA_NAME,"direction": "up", "speed": 30},
             blocking=True,
         )
 
@@ -113,12 +114,12 @@ async def test_service_move_zoom_in(hass: HomeAssistant, mock_config_entry):
     await _setup(hass, mock_config_entry)
 
     with patch(
-        "custom_components.pan_tilt_camera.send_ptz", new=AsyncMock()
+        PATCH_SEND, new=AsyncMock()
     ) as mock_send:
         await hass.services.async_call(
             DOMAIN,
             "move",
-            {"camera_ip": CAMERA_IP, "direction": "zoom_in", "speed": 50},
+            {"camera_name": CAMERA_NAME,"direction": "zoom_in", "speed": 50},
             blocking=True,
         )
 
@@ -129,12 +130,12 @@ async def test_service_move_stop(hass: HomeAssistant, mock_config_entry):
     await _setup(hass, mock_config_entry)
 
     with patch(
-        "custom_components.pan_tilt_camera.send_ptz", new=AsyncMock()
+        PATCH_SEND, new=AsyncMock()
     ) as mock_send:
         await hass.services.async_call(
             DOMAIN,
             "move",
-            {"camera_ip": CAMERA_IP, "direction": "stop", "speed": 10},
+            {"camera_name": CAMERA_NAME,"direction": "stop", "speed": 10},
             blocking=True,
         )
 
@@ -148,7 +149,7 @@ async def test_service_unknown_camera(hass: HomeAssistant, mock_config_entry):
         await hass.services.async_call(
             DOMAIN,
             "move",
-            {"camera_ip": "10.0.0.99", "direction": "left", "speed": 10},
+            {"camera_name": "Unknown Camera", "direction": "left", "speed": 10},
             blocking=True,
         )
 
@@ -157,12 +158,12 @@ async def test_service_default_speed(hass: HomeAssistant, mock_config_entry):
     await _setup(hass, mock_config_entry)
 
     with patch(
-        "custom_components.pan_tilt_camera.send_ptz", new=AsyncMock()
+        PATCH_SEND, new=AsyncMock()
     ) as mock_send:
         await hass.services.async_call(
             DOMAIN,
             "move",
-            {"camera_ip": CAMERA_IP, "direction": "down"},
+            {"camera_name": CAMERA_NAME, "direction": "down"},
             blocking=True,
         )
 

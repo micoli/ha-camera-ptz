@@ -23,8 +23,7 @@ def build_packet(token: bytes, pan: int, tilt: int, zoom: int) -> bytes:
     return bytes(pkt)
 
 
-async def send_ptz(host: str, token: bytes, pan: int, tilt: int, zoom: int) -> None:
-    pkt = build_packet(token, pan, tilt, zoom)
+async def _send_packet(host: str, pkt: bytes) -> None:
     for port in CAMERA_PORTS:
         try:
             reader, writer = await asyncio.wait_for(
@@ -39,3 +38,7 @@ async def send_ptz(host: str, token: bytes, pan: int, tilt: int, zoom: int) -> N
         except (OSError, asyncio.TimeoutError) as exc:
             _LOGGER.debug("Port %d failed for %s: %s", port, host, exc)
     raise RuntimeError(f"Cannot reach {host} on ports {CAMERA_PORTS}")
+
+
+async def send_ptz(host: str, token: bytes, pan: int, tilt: int, zoom: int) -> None:
+    await _send_packet(host, build_packet(token, pan, tilt, zoom))

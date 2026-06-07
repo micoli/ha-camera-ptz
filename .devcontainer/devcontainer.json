@@ -6,6 +6,7 @@
   "mounts": [
     "source=${localWorkspaceFolder}/config,target=/config,type=bind,consistency=cached",
     "source=${localWorkspaceFolder}/custom_components,target=/config/custom_components,type=bind,consistency=cached",
+    "source=${localWorkspaceFolder}/config/custom_components/webrtc,target=/config/custom_components/webrtc,type=bind,consistency=cached",
     "source=${localWorkspaceFolder}/tests,target=/config/tests,type=bind,consistency=cached",
     "source=${localWorkspaceFolder}/pyproject.toml,target=/config/pyproject.toml,type=bind,consistency=cached",
     "source=${localWorkspaceFolder}/requirements-test.txt,target=/config/requirements-test.txt,type=bind,consistency=cached"

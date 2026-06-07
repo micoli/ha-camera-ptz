@@ -6,6 +6,17 @@ TCP_TIMEOUT = 2.0
 
 CONF_TOKEN = "token"
 
+# Protocol selection
+CONF_PROTOCOL = "protocol"
+PROTOCOL_TCP = "tcp"
+PROTOCOL_ONVIF = "onvif"
+
+# ONVIF-specific
+CONF_USERNAME = "username"
+CONF_PASSWORD = "password"
+CONF_ONVIF_PROFILE = "onvif_profile"
+DEFAULT_ONVIF_PROFILE = "IPCProfilesToken0"
+
 DIRECTIONS = [
     "left", "right", "up", "down",
     "up_left", "up_right", "down_left", "down_right",

@@ -13,6 +13,7 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 def mock_config_entry():
     return MockConfigEntry(
         domain=DOMAIN,
+        title="Test Camera",
         data={
             "host": "192.168.1.100",
             "token": "a26fd13f65c32b91",

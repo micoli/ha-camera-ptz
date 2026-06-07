@@ -65,9 +65,9 @@ class PanTiltCameraCard extends HTMLElement {
   }
 
   setConfig(config) {
-    if (!config.camera_ip) throw new Error("camera_ip is required");
+    if (!config.camera_name) throw new Error("camera_name is required");
     this._config = {
-      camera_ip: config.camera_ip,
+      camera_name: config.camera_name,
       speed: config.speed ?? 10,
       name: config.name ?? "PTZ Camera",
       show_zoom: config.show_zoom !== false,
@@ -153,7 +153,7 @@ class PanTiltCameraCard extends HTMLElement {
   _callMove(direction) {
     if (!this._hass) return;
     this._hass.callService("pan_tilt_camera", "move", {
-      camera_ip: this._config.camera_ip,
+      camera_name: this._config.camera_name,
       direction,
       speed: this._config.speed,
     });
@@ -168,7 +168,7 @@ class PanTiltCameraCard extends HTMLElement {
   }
 
   static getStubConfig() {
-    return { camera_ip: "192.168.1.100", speed: 10, name: "PTZ Camera", show_zoom: true };
+    return { camera_name: "", speed: 10, name: "PTZ Camera", show_zoom: true };
   }
 }
 
@@ -192,7 +192,8 @@ const EDITOR_CSS = `
     color: var(--secondary-text-color);
   }
   input[type="text"],
-  input[type="number"] {
+  input[type="number"],
+  select {
     width: 100%;
     padding: 8px 10px;
     border: 1px solid var(--divider-color, #e0e0e0);
@@ -203,9 +204,14 @@ const EDITOR_CSS = `
     box-sizing: border-box;
   }
   input[type="text"]:focus,
-  input[type="number"]:focus {
+  input[type="number"]:focus,
+  select:focus {
     outline: none;
     border-color: var(--primary-color, #03a9f4);
+  }
+  select {
+    cursor: pointer;
+    appearance: auto;
   }
   .toggle-row {
     display: flex;
@@ -262,10 +268,29 @@ class PanTiltCameraCardEditor extends HTMLElement {
     super();
     this.attachShadow({ mode: "open" });
     this._config = {};
+    this._hass = null;
+    this._cameras = null; // null = not yet loaded
   }
 
   setConfig(config) {
     this._config = { ...config };
+    this._render();
+  }
+
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    if (first) this._fetchCameras();
+  }
+
+  async _fetchCameras() {
+    try {
+      this._cameras = await this._hass.connection.sendMessagePromise({
+        type: "pan_tilt_camera/cameras",
+      });
+    } catch (_) {
+      this._cameras = [];
+    }
     this._render();
   }
 
@@ -284,12 +309,49 @@ class PanTiltCameraCardEditor extends HTMLElement {
     const editor = document.createElement("div");
     editor.className = "editor";
 
-    editor.appendChild(this._textField("camera_ip", "Camera IP Address", this._config.camera_ip ?? "", "192.168.1.100"));
+    editor.appendChild(this._cameraSelectField());
     editor.appendChild(this._textField("name", "Card Name", this._config.name ?? "", "PTZ Camera"));
     editor.appendChild(this._numberField("speed", "Speed (1–100)", this._config.speed ?? 10, 1, 100));
     editor.appendChild(this._toggleField("show_zoom", "Show Zoom Buttons", this._config.show_zoom !== false));
 
     shadow.appendChild(editor);
+  }
+
+  _cameraSelectField() {
+    const field = document.createElement("div");
+    field.className = "field";
+
+    const lbl = document.createElement("label");
+    lbl.textContent = "Camera";
+
+    const select = document.createElement("select");
+    const cameras = this._cameras ?? [];
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = this._cameras === null
+      ? "Loading cameras…"
+      : cameras.length ? "— select a camera —" : "No cameras configured";
+    placeholder.disabled = true;
+    select.appendChild(placeholder);
+
+    for (const { name } of cameras) {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      select.appendChild(opt);
+    }
+
+    select.value = this._config.camera_name ?? "";
+    if (!select.value) select.value = "";
+
+    select.addEventListener("change", () => {
+      if (select.value) this._fire({ ...this._config, camera_name: select.value });
+    });
+
+    field.appendChild(lbl);
+    field.appendChild(select);
+    return field;
   }
 
   _textField(key, label, value, placeholder) {

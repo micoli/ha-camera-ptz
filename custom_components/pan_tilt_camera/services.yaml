@@ -2,9 +2,9 @@ move:
   name: Move PTZ Camera
   description: Send a pan/tilt/zoom movement command to a configured camera.
   fields:
-    camera_ip:
-      name: Camera IP
-      description: IP address of the configured PTZ camera.
+    camera_name:
+      name: Camera Name
+      description: Name of the configured PTZ camera.
       required: true
       selector:
         text:

@@ -8,7 +8,7 @@ import os
 import sys
 import time
 
-# Load ptz.py without triggering its relative imports by injecting a stub package.
+# Load ptz_tcp_ipc360.py without triggering its relative imports by injecting a stub package.
 _pkg = "pan_tilt_camera"
 _pkg_dir = os.path.dirname(__file__)
 if _pkg not in sys.modules:
@@ -17,14 +17,14 @@ if _pkg not in sys.modules:
     _stub.__path__ = [_pkg_dir]
     _stub.__package__ = _pkg
     sys.modules[_pkg] = _stub
-    # stub out .const so ptz.py's relative import resolves
+    # stub out .const so ptz_tcp_ipc360.py's relative import resolves
     _const = types.ModuleType(f"{_pkg}.const")
     _const.CAMERA_PORTS = [23456, 34567]
     _const.TCP_TIMEOUT  = 2.0
     sys.modules[f"{_pkg}.const"] = _const
 
 _spec = importlib.util.spec_from_file_location(
-    f"{_pkg}.ptz", os.path.join(_pkg_dir, "ptz.py"),
+    f"{_pkg}.ptz", os.path.join(_pkg_dir, "ptz_tcp_ipc360.py"),
 )
 _ptz_mod = importlib.util.module_from_spec(_spec)
 _ptz_mod.__package__ = _pkg
